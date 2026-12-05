@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{54f1d574-95ad-40e6-8025-d458ad323adb}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="subject" select="1" icon="1" preview="1">
+        <row name="result" id="activityid">
+          <cell name="subject" width="300" />
+          <cell name="lzw_flowrun" width="100" />
+          <cell name="a_924126e3a0a947a2a4ec20a44b0aa38a.starttime" width="164" />
+          <cell name="a_924126e3a0a947a2a4ec20a44b0aa38a.endtime" width="160" />
+          <cell name="a_924126e3a0a947a2a4ec20a44b0aa38a.duration" width="159" />
+          <cell name="a_924126e3a0a947a2a4ec20a44b0aa38a.status" width="143" />
+          <cell name="a_924126e3a0a947a2a4ec20a44b0aa38a.triggertype" width="178" />
+          <cell name="a_924126e3a0a947a2a4ec20a44b0aa38a.isprimary" width="164" />
+          <cell name="a_924126e3a0a947a2a4ec20a44b0aa38a.errorcode" width="168" />
+          <cell name="a_924126e3a0a947a2a4ec20a44b0aa38a.errormessage" width="189" />
+          <cell name="lzw_flowrunurl" width="300" imageproviderfunctionname="" imageproviderwebresource="$webresource:" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="lzw_flowrun">
+          <attribute name="subject" />
+          <attribute name="lzw_flowrunurl" />
+          <attribute name="activityid" />
+          <link-entity alias="a_924126e3a0a947a2a4ec20a44b0aa38a" name="flowrun" to="lzw_flowrun" from="flowrunid" link-type="outer" visible="false">
+            <attribute name="starttime" />
+            <order attribute="starttime" descending="true" />
+            <attribute name="endtime" />
+            <attribute name="duration" />
+            <attribute name="isprimary" />
+            <attribute name="errorcode" />
+            <attribute name="errormessage" />
+            <attribute name="status" />
+            <attribute name="triggertype" />
+          </link-entity>
+          <attribute name="lzw_flowrun" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>9.2.0.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="All Flow Run History" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

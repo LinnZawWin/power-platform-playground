@@ -1,0 +1,277 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{2dda18ea-c9b0-48a9-81f3-2dcc277c280f}</formid>
+    <IntroducedVersion>9.2.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form headerdensity="HighWithControls">
+      <tabs>
+        <tab verticallayout="true" id="{5beab480-b641-4379-84ad-1f84f8ba9a66}" IsUserDefined="1" name="tab_General">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{1d60b448-d8c8-4264-bd1e-6d43dd5671a5}" name="tab_General_section_General" columns="11">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{1e01ad00-3b92-476a-8ec0-10d2ad7fe1c5}">
+                        <labels>
+                          <label description="Flow Name" languagecode="1033" />
+                          <label description="件名" languagecode="1041" />
+                        </labels>
+                        <control id="subject" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="subject" />
+                      </cell>
+                      <cell id="{333aacc6-fddc-4fc7-8dc8-43964528c32b}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Status" languagecode="1033" />
+                          <label description="ステータス" languagecode="1041" />
+                        </labels>
+                        <control id="statuscode" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="statuscode" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{ac3d865c-771f-4d18-9058-8b55b9631e12}">
+                        <labels>
+                          <label description="Regarding" languagecode="1033" />
+                          <label description="関連" languagecode="1041" />
+                        </labels>
+                        <control id="regardingobjectid" classid="{F3015350-44A2-4aa0-97B5-00166532B5E9}" datafieldname="regardingobjectid" />
+                      </cell>
+                      <cell id="{aefb3203-8731-4ece-8512-8e5ddf3ecd2a}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Start Time" languagecode="1033" />
+                          <label description="実際の開始日" languagecode="1041" />
+                        </labels>
+                        <control id="actualstart" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="actualstart" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{62419166-4c3b-4348-9957-bf633d992742}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Trigger" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_trigger" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="lzw_trigger" disabled="false" />
+                      </cell>
+                      <cell id="{8c79722a-dd24-45de-9357-c4502e2ab977}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="End Time" languagecode="1033" />
+                          <label description="実際の終了日" languagecode="1041" />
+                        </labels>
+                        <control id="actualend" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="actualend" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{822a773c-4a31-4213-a133-490381d4bb45}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                          <label description="所有者" languagecode="1041" />
+                        </labels>
+                        <control id="header_ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" disabled="false" />
+                      </cell>
+                      <cell id="{a5c2d14c-e2b3-40fc-9296-bee33b04fb8b}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Duration" languagecode="1033" />
+                          <label description="実際の期間" languagecode="1041" />
+                        </labels>
+                        <control id="actualdurationminutes" classid="{AA987274-CE4E-4271-A803-66164311A958}" datafieldname="actualdurationminutes" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section name="tab_General_section_Details" id="a914f81c-aa19-4877-be55-ea846c9a1759" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Details" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{147ece31-373f-493b-8df7-0a1caf463464}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="Flow Run" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_flowrun" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="lzw_flowrun" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{9fa01394-6cb4-47d4-94f5-87f90a3bd98b}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Flow Run URL" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_flowrunurl" classid="{71716B6C-711E-476C-8AB8-5D11542BFB47}" datafieldname="lzw_flowrunurl" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{e158210b-de0a-4bb5-9a73-e8e8d5c6ccc5}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Run Status" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_runstatus" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="lzw_runstatus" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{030facee-4cfd-4c3e-9c70-0f7d9cfd47f0}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Duration (ms)" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_durationms" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="lzw_durationms" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{a33447e9-b79e-47cc-9e7f-ea123d0c3b50}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Error Code" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_errorcode" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="lzw_errorcode" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{74951cf3-37f5-4cfd-958e-2c2c743fc1e1}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Error Message" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_errormessage" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="lzw_errormessage" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{d3c05eaa-975d-4e08-b9d2-6375870010e2}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Triggering User" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_triggeringuser" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="lzw_triggeringuser" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{168876c5-7941-4adf-bf72-01bea7602cd7}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Trigger Table" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_triggertable" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="lzw_triggertable" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{97c6e0c7-1ac8-4cf2-a76f-d3597b646380}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Trigger Record ID" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_triggerrecordid" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="lzw_triggerrecordid" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8a2051c7-baa1-4678-93a4-cddfe7495278}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Flow Run Created On" languagecode="1033" />
+                        </labels>
+                        <control id="lzw_flowruncreatedon" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="lzw_flowruncreatedon" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{43463c02-cdae-4618-b947-3c6266a92101}" showlabel="true" locklevel="0" rowspan="20">
+                        <labels>
+                          <label description="Description" languagecode="1033" />
+                          <label description="説明" languagecode="1041" />
+                        </labels>
+                        <control id="description" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="description" disabled="false" />
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+                <section name="tab_General_section_Hidden" id="87c68542-cfe7-4f90-8404-3b8163254fb3" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1111" labelwidth="115" visible="false">
+                  <labels>
+                    <label description="Hidden" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{39a6491c-e51a-46ad-9922-1bae0757227b}">
+                        <labels>
+                          <label description="Activity Status" languagecode="1033" />
+                          <label description="状態" languagecode="1041" />
+                        </labels>
+                        <control id="header_statecode" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="statecode" disabled="false" />
+                      </cell>
+                      <cell showlabel="true" locklevel="0" id="{7f917122-f4bc-4d1a-bb78-8fa64f9d3555}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                      </cell>
+                      <cell showlabel="false" locklevel="0" id="{ac602f88-2924-4354-bec5-0f43a0a22679}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                      </cell>
+                      <cell showlabel="false" locklevel="0" id="{345dcba2-188c-4c59-8abb-2a1ac6d429bd}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <header id="{614f3cdb-41dd-4354-9a28-ce06e0a76604}" celllabelposition="Top" columns="1111" labelwidth="115">
+        <rows>
+          <row />
+        </rows>
+      </header>
+      <footer id="{02b9e77d-10d6-4e83-be7d-e3d1a63bc66e}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{081ea26e-6f56-4c27-b206-5d3ac463e9e9}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{64b793fa-6d19-4e0b-93eb-d75ed4572eed}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{676507ca-6191-422b-92e5-80c3627a7840}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+          </row>
+        </rows>
+      </footer>
+      <DisplayConditions Order="0" FallbackForm="true">
+        <Everyone />
+      </DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Main" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

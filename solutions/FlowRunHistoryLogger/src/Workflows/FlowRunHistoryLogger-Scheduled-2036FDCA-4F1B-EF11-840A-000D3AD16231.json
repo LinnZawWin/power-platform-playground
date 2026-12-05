@@ -1,0 +1,617 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "lzw_TimeTrackingDataverseConnectionReference"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_webcontents": {
+        "api": {
+          "name": "shared_webcontents"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedwebcontents_92ab1"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Hour",
+            "interval": 1
+          },
+          "metadata": {
+            "operationMetadataId": "74673847-c505-49e4-8a78-5612fe2ac32c"
+          }
+        }
+      },
+      "actions": {
+        "Initialize_Entity_Metadata_Array": {
+          "type": "InitializeVariable",
+          "runAfter": {},
+          "inputs": {
+            "variables": [
+              {
+                "name": "Entity Metadata Array",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Initialize_Entity_Metadata": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Initialize_Entity_Metadata_Array": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Entity Metadata",
+                "type": "object",
+                "value": {}
+              }
+            ]
+          }
+        },
+        "Initialize_Failed_Runs": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Initialize_Entity_Metadata": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Failed Runs",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Get_Latest_Logged_Flow_Run": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "lzw_flowruns",
+              "$select": "lzw_flowruncreatedon",
+              "$filter": "lzw_flowruncreatedon ne null",
+              "$orderby": "lzw_flowruncreatedon desc",
+              "$top": 1
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords"
+            }
+          },
+          "runAfter": {
+            "Initialize_Failed_Runs": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Watermark": {
+          "type": "Compose",
+          "runAfter": {
+            "Get_Latest_Logged_Flow_Run": [
+              "Succeeded"
+            ]
+          },
+          "description": "Flow Run Created On of the latest logged run. Falls back to 28 days ago (the default FlowRun time to live) on the first run.",
+          "inputs": "@if(empty(outputs('Get_Latest_Logged_Flow_Run')?['body/value']), addDays(utcNow(), -28, 'yyyy-MM-ddTHH:mm:ssZ'), first(outputs('Get_Latest_Logged_Flow_Run')?['body/value'])?['lzw_flowruncreatedon'])"
+        },
+        "List_Flow_Runs": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "flowruns",
+              "$select": "flowrunid,name,partitionid,createdon,starttime,endtime,duration,status,errorcode,errormessage,triggertype",
+              "$filter": "createdon gt @{outputs('Watermark')} and triggertype ne 'Scheduled'",
+              "$orderby": "createdon asc",
+              "$expand": "Workflow($select=workflowidunique,name)"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords"
+            }
+          },
+          "runAfter": {
+            "Watermark": [
+              "Succeeded"
+            ]
+          },
+          "description": "Scheduled runs are excluded because they have no triggering row (this also excludes this flow's own runs). Up to 5,000 runs per execution; any remainder is picked up next hour because runs are processed oldest first.",
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 5000
+            }
+          }
+        },
+        "Apply_to_each_Flow_Run": {
+          "type": "Foreach",
+          "foreach": "@outputs('List_Flow_Runs')?['body/value']",
+          "runAfter": {
+            "List_Flow_Runs": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "actions": {
+            "Try": {
+              "type": "Scope",
+              "runAfter": {},
+              "actions": {
+                "Check_Already_Logged": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "lzw_flowruns",
+                      "$select": "activityid",
+                      "$filter": "lzw_flowrunpid eq '@{items('Apply_to_each_Flow_Run')?['name']}'",
+                      "$top": 1
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords"
+                    }
+                  },
+                  "runAfter": {}
+                },
+                "If_Not_Logged_Yet": {
+                  "type": "If",
+                  "runAfter": {
+                    "Check_Already_Logged": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@empty(outputs('Check_Already_Logged')?['body/value'])",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "Get_Flow_Run_Details": {
+                      "type": "OpenApiConnection",
+                      "runAfter": {},
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_webcontents",
+                          "connectionName": "shared_webcontents",
+                          "operationId": "InvokeHttp"
+                        },
+                        "parameters": {
+                          "request/method": "GET",
+                          "request/url": "https://api.flow.microsoft.com/providers/Microsoft.ProcessSimple/environments/@{workflow()['tags']['environmentName']}/flows/@{items('Apply_to_each_Flow_Run')?['workflow']?['workflowidunique']}/runs/@{items('Apply_to_each_Flow_Run')?['name']}?api-version=2016-11-01"
+                        }
+                      }
+                    },
+                    "If_Trigger_Has_Inputs": {
+                      "type": "If",
+                      "runAfter": {
+                        "Get_Flow_Run_Details": [
+                          "Succeeded"
+                        ]
+                      },
+                      "expression": {
+                        "and": [
+                          {
+                            "not": {
+                              "equals": [
+                                "@body('Get_Flow_Run_Details')?['properties']?['trigger']?['inputsLink']?['uri']",
+                                "@null"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "actions": {
+                        "Get_Trigger_Inputs": {
+                          "type": "Http",
+                          "inputs": {
+                            "method": "GET",
+                            "uri": "@body('Get_Flow_Run_Details')?['properties']?['trigger']?['inputsLink']?['uri']"
+                          },
+                          "runtimeConfiguration": {
+                            "contentTransfer": {
+                              "transferMode": "Chunked"
+                            }
+                          },
+                          "runAfter": {}
+                        },
+                        "If_Dataverse_Trigger": {
+                          "type": "If",
+                          "runAfter": {
+                            "Get_Trigger_Inputs": [
+                              "Succeeded"
+                            ]
+                          },
+                          "expression": {
+                            "and": [
+                              {
+                                "contains": [
+                                  "@{string(body('Get_Trigger_Inputs')?['host']?['connectionReferenceName'])}",
+                                  "shared_commondataserviceforapps"
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Get_Trigger_Outputs": {
+                              "type": "Http",
+                              "inputs": {
+                                "method": "GET",
+                                "uri": "@body('Get_Flow_Run_Details')?['properties']?['trigger']?['outputsLink']?['uri']"
+                              },
+                              "runtimeConfiguration": {
+                                "contentTransfer": {
+                                  "transferMode": "Chunked"
+                                }
+                              },
+                              "runAfter": {}
+                            },
+                            "Add_a_new_Flow_Run_Activity": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "parameters": {
+                                  "entityName": "lzw_flowruns",
+                                  "item/subject": "@{items('Apply_to_each_Flow_Run')?['workflow']?['name']} - @{items('Apply_to_each_Flow_Run')?['name']}",
+                                  "item/lzw_FlowRun_lzw_FlowRun@odata.bind": "flowruns(flowrunid=@{items('Apply_to_each_Flow_Run')?['flowrunid']},partitionid='@{items('Apply_to_each_Flow_Run')?['partitionid']}')",
+                                  "item/lzw_flowrunurl": "https://make.powerautomate.com/environments/@{workflow()['tags']['environmentName']}/flows/@{items('Apply_to_each_Flow_Run')?['workflow']?['workflowidunique']}/runs/@{items('Apply_to_each_Flow_Run')?['name']}",
+                                  "item/actualstart": "@items('Apply_to_each_Flow_Run')?['starttime']",
+                                  "item/actualend": "@items('Apply_to_each_Flow_Run')?['endtime']",
+                                  "item/lzw_durationms": "@if(equals(items('Apply_to_each_Flow_Run')?['duration'], null), null, min(items('Apply_to_each_Flow_Run')?['duration'], 2147483647))",
+                                  "item/lzw_runstatus": "@if(equals(items('Apply_to_each_Flow_Run')?['status'], 'Succeeded'), 859130000, if(equals(items('Apply_to_each_Flow_Run')?['status'], 'Failed'), 859130001, if(equals(items('Apply_to_each_Flow_Run')?['status'], 'Cancelled'), 859130002, null)))",
+                                  "item/lzw_errorcode": "@items('Apply_to_each_Flow_Run')?['errorcode']",
+                                  "item/lzw_errormessage": "@items('Apply_to_each_Flow_Run')?['errormessage']",
+                                  "item/lzw_flowruncreatedon": "@items('Apply_to_each_Flow_Run')?['createdon']",
+                                  "item/lzw_trigger": "@if(equals(body('Get_Trigger_Outputs')?['body']?['SdkMessage'], 'Create'), 273510000, if(equals(body('Get_Trigger_Outputs')?['body']?['SdkMessage'], 'Update'), 273510001, if(equals(body('Get_Trigger_Outputs')?['body']?['SdkMessage'], 'Delete'), 273510002, if(and(equals(body('Get_Trigger_Outputs')?['body']?['SdkMessage'], null), equals(items('Apply_to_each_Flow_Run')?['triggertype'], 'Manual')), 273510003, null))))",
+                                  "item/lzw_triggertable": "@coalesce(body('Get_Trigger_Inputs')?['parameters']?['subscriptionRequest/entityname'], body('Get_Trigger_Inputs')?['parameters']?['entityName'])",
+                                  "item/lzw_triggerrecordid": "@coalesce(body('Get_Trigger_Outputs')?['body']?['ItemInternalId'], body('Get_Trigger_Outputs')?['body']?['entity']?['RecordId'])"
+                                },
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                  "connectionName": "shared_commondataserviceforapps",
+                                  "operationId": "CreateRecord"
+                                }
+                              },
+                              "runAfter": {
+                                "Get_Trigger_Outputs": [
+                                  "Succeeded"
+                                ]
+                              }
+                            },
+                            "If_Triggering_User_Known": {
+                              "type": "If",
+                              "runAfter": {
+                                "Add_a_new_Flow_Run_Activity": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "expression": {
+                                "and": [
+                                  {
+                                    "not": {
+                                      "equals": [
+                                        "@body('Get_Trigger_Outputs')?['body']?['RunAsSystemUserId']",
+                                        "@null"
+                                      ]
+                                    }
+                                  }
+                                ]
+                              },
+                              "actions": {
+                                "Set_Triggering_User": {
+                                  "type": "OpenApiConnection",
+                                  "inputs": {
+                                    "parameters": {
+                                      "entityName": "lzw_flowruns",
+                                      "recordId": "@body('Add_a_new_Flow_Run_Activity')?['activityid']",
+                                      "item/lzw_TriggeringUser_lzw_FlowRun@odata.bind": "systemusers(@{body('Get_Trigger_Outputs')?['body']?['RunAsSystemUserId']})"
+                                    },
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                      "connectionName": "shared_commondataserviceforapps",
+                                      "operationId": "UpdateRecord"
+                                    }
+                                  },
+                                  "runAfter": {}
+                                }
+                              },
+                              "else": {
+                                "actions": {}
+                              }
+                            },
+                            "Scope_Set_Regarding": {
+                              "type": "Scope",
+                              "runAfter": {
+                                "If_Triggering_User_Known": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "actions": {
+                                "Filter_Metadata_Cache": {
+                                  "type": "Query",
+                                  "inputs": {
+                                    "from": "@variables('Entity Metadata Array')",
+                                    "where": "@equals(item()?['logicalname'], coalesce(body('Get_Trigger_Inputs')?['parameters']?['subscriptionRequest/entityname'], body('Get_Trigger_Inputs')?['parameters']?['entityName']))"
+                                  },
+                                  "runAfter": {}
+                                },
+                                "If_Metadata_Cached": {
+                                  "type": "If",
+                                  "runAfter": {
+                                    "Filter_Metadata_Cache": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "expression": {
+                                    "and": [
+                                      {
+                                        "equals": [
+                                          "@length(body('Filter_Metadata_Cache'))",
+                                          1
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "actions": {
+                                    "Set_Entity_Metadata_from_Cache": {
+                                      "type": "SetVariable",
+                                      "inputs": {
+                                        "name": "Entity Metadata",
+                                        "value": "@first(body('Filter_Metadata_Cache'))"
+                                      },
+                                      "runAfter": {}
+                                    }
+                                  },
+                                  "else": {
+                                    "actions": {
+                                      "List_Table_Definition": {
+                                        "type": "OpenApiConnection",
+                                        "inputs": {
+                                          "parameters": {
+                                            "entityName": "entities",
+                                            "$select": "entitysetname,isactivity",
+                                            "$filter": "logicalname eq '@{coalesce(body('Get_Trigger_Inputs')?['parameters']?['subscriptionRequest/entityname'], body('Get_Trigger_Inputs')?['parameters']?['entityName'])}'"
+                                          },
+                                          "host": {
+                                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                            "connectionName": "shared_commondataserviceforapps",
+                                            "operationId": "ListRecords"
+                                          }
+                                        },
+                                        "runAfter": {}
+                                      },
+                                      "Set_Entity_Metadata_from_Query": {
+                                        "type": "SetVariable",
+                                        "runAfter": {
+                                          "List_Table_Definition": [
+                                            "Succeeded"
+                                          ]
+                                        },
+                                        "inputs": {
+                                          "name": "Entity Metadata",
+                                          "value": {
+                                            "logicalname": "@{coalesce(body('Get_Trigger_Inputs')?['parameters']?['subscriptionRequest/entityname'], body('Get_Trigger_Inputs')?['parameters']?['entityName'])}",
+                                            "entitysetname": "@{first(outputs('List_Table_Definition')?['body/value'])?['entitysetname']}",
+                                            "isactivity": "@first(outputs('List_Table_Definition')?['body/value'])?['isactivity']"
+                                          }
+                                        }
+                                      },
+                                      "Append_to_Metadata_Cache": {
+                                        "type": "AppendToArrayVariable",
+                                        "runAfter": {
+                                          "Set_Entity_Metadata_from_Query": [
+                                            "Succeeded"
+                                          ]
+                                        },
+                                        "inputs": {
+                                          "name": "Entity Metadata Array",
+                                          "value": "@variables('Entity Metadata')"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "If_Regarding_Can_Be_Set": {
+                                  "type": "If",
+                                  "runAfter": {
+                                    "If_Metadata_Cached": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "description": "Regarding only accepts non-activity tables that have activities enabled. Delete runs are skipped because the row no longer exists.",
+                                  "expression": {
+                                    "and": [
+                                      {
+                                        "equals": [
+                                          "@variables('Entity Metadata')?['isactivity']",
+                                          false
+                                        ]
+                                      },
+                                      {
+                                        "not": {
+                                          "equals": [
+                                            "@body('Get_Trigger_Outputs')?['body']?['SdkMessage']",
+                                            "Delete"
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "not": {
+                                          "equals": [
+                                            "@coalesce(body('Get_Trigger_Outputs')?['body']?['ItemInternalId'], body('Get_Trigger_Outputs')?['body']?['entity']?['RecordId'])",
+                                            "@null"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "actions": {
+                                    "Update_Regarding": {
+                                      "type": "OpenApiConnection",
+                                      "inputs": {
+                                        "parameters": {
+                                          "entityName": "lzw_flowruns",
+                                          "recordId": "@body('Add_a_new_Flow_Run_Activity')?['activityid']",
+                                          "item": {
+                                            "regardingobjectid_@{coalesce(body('Get_Trigger_Inputs')?['parameters']?['subscriptionRequest/entityname'], body('Get_Trigger_Inputs')?['parameters']?['entityName'])}_lzw_flowrun@odata.bind": "@{variables('Entity Metadata')?['entitysetname']}(@{coalesce(body('Get_Trigger_Outputs')?['body']?['ItemInternalId'], body('Get_Trigger_Outputs')?['body']?['entity']?['RecordId'])})"
+                                          }
+                                        },
+                                        "host": {
+                                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                          "connectionName": "shared_commondataserviceforapps",
+                                          "operationId": "UpdateRecord"
+                                        }
+                                      },
+                                      "runAfter": {}
+                                    },
+                                    "Regarding_Not_Supported_for_Table": {
+                                      "type": "Compose",
+                                      "runAfter": {
+                                        "Update_Regarding": [
+                                          "Failed"
+                                        ]
+                                      },
+                                      "description": "Runs when the table is not a Regarding target (activities not enabled). Trigger Table and Trigger Record ID still identify the row.",
+                                      "inputs": "Regarding not set for table @{coalesce(body('Get_Trigger_Inputs')?['parameters']?['subscriptionRequest/entityname'], body('Get_Trigger_Inputs')?['parameters']?['entityName'])}"
+                                    }
+                                  },
+                                  "else": {
+                                    "actions": {}
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                }
+              }
+            },
+            "Catch": {
+              "type": "Scope",
+              "runAfter": {
+                "Try": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "actions": {
+                "Filter_Failed_Actions": {
+                  "type": "Query",
+                  "runAfter": {},
+                  "inputs": {
+                    "from": "@result('Try')",
+                    "where": "@equals(item()?['status'], 'Failed')"
+                  }
+                },
+                "Append_to_Failed_Runs": {
+                  "type": "AppendToArrayVariable",
+                  "runAfter": {
+                    "Filter_Failed_Actions": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "name": "Failed Runs",
+                    "value": {
+                      "run": "@items('Apply_to_each_Flow_Run')?['name']",
+                      "flow": "@items('Apply_to_each_Flow_Run')?['workflow']?['name']",
+                      "failedAction": "@first(body('Filter_Failed_Actions'))?['name']",
+                      "error": "@first(body('Filter_Failed_Actions'))?['error']"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "If_Any_Run_Failed": {
+          "type": "If",
+          "runAfter": {
+            "Apply_to_each_Flow_Run": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@length(variables('Failed Runs'))",
+                  0
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Terminate_as_Failed": {
+              "type": "Terminate",
+              "runAfter": {},
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "FlowRunLoggingFailed",
+                  "message": "@{length(variables('Failed Runs'))} run(s) could not be logged: @{take(string(variables('Failed Runs')), 4000)}"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        }
+      },
+      "description": "Every hour, logs new Dataverse-triggered cloud flow runs from the system FlowRun table as Flow Run activities (lzw_flowrun) linked to the triggering row."
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

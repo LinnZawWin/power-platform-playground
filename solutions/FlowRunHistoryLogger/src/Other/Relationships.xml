@@ -1,0 +1,5 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EntityRelationship Name="lzw_flowrun_FlowRun_flowrun" />
+  <EntityRelationship Name="lzw_systemuser_lzw_flowrun_TriggeringUser" />
+</EntityRelationships>
