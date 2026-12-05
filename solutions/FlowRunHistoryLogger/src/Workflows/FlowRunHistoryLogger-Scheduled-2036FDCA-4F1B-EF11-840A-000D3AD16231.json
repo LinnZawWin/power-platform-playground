@@ -6,7 +6,7 @@
           "name": "shared_commondataserviceforapps"
         },
         "connection": {
-          "connectionReferenceLogicalName": "lzw_TimeTrackingDataverseConnectionReference"
+          "connectionReferenceLogicalName": "lzw_FlowRunHistoryDataverse"
         },
         "runtimeSource": "embedded"
       },
@@ -15,7 +15,7 @@
           "name": "shared_webcontents"
         },
         "connection": {
-          "connectionReferenceLogicalName": "new_sharedwebcontents_92ab1"
+          "connectionReferenceLogicalName": "lzw_FlowRunHistoryHttpEntraId"
         },
         "runtimeSource": "embedded"
       }
