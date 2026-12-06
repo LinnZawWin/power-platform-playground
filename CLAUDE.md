@@ -10,6 +10,8 @@ Components built to test Power Platform features and for blog posts. Each soluti
   or exported data.
 - After changing a solution in the environment, export it (unmanaged and managed), unpack the unmanaged zip over
   `src/`, replace the zips in `release/`, update the solution's README, and bump the version when the solution changes.
+- **Always merge to `main`** (owner, 2026-12-06). After pushing work to a `claude/` branch, open a pull request to
+  `main` and merge it straight away, without waiting for review. Never push to `main` directly.
 
 ## Environment and sign-in
 
