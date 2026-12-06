@@ -43,6 +43,16 @@ It reads the system **FlowRun** table (cloud flow run history in Dataverse) ever
 | Triggering User | `RunAsSystemUserId` from the trigger outputs |
 | Regarding | Triggering row, when the table supports it |
 
+## Tables without activities (unsupported subgrid filter)
+
+For a table that does not have activities enabled, Regarding can't be set. To show its runs on its form:
+
+1. Create a Flow Run view (for example **Flow Runs (Record Subgrid)**) with the columns you want.
+2. Add a new tab to the table's main form. Name the tab `tab_flowruns` and give it a subgrid named `FlowRuns` that targets **Flow Run** with that view, showing **All records** (no relationship).
+3. Add `samples/FlowRunSubgridFilter.js` as a web resource. Register `FlowRunSubgrid.onLoad` on the form's OnLoad event with **Pass execution context** ticked.
+
+The script filters the subgrid with `lzw_triggertable` = the form's table and `lzw_triggerrecordid` = the row's ID, using `setFilterXml`. `setFilterXml` is **not** part of the documented Client API, so it may stop working after a platform update. The tab is hidden while a new row is being created.
+
 ## Dependencies
 
 The only external dependency is the system **FlowRun** table (solution `MicrosoftFlowExtensionsOnline`), which ships with Power Automate in Dataverse environments. The table is packaged without subcomponents so the environment-specific Regarding relationships are not exported; Dataverse creates Regarding relationships for the target's activity-enabled tables on import.
