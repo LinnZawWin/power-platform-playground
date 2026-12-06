@@ -8,14 +8,14 @@ It reads the system **FlowRun** table (cloud flow run history in Dataverse) ever
 
 | File | Use |
 |---|---|
-| `release/FlowRunHistoryLogger_1_0_1_0_managed.zip` | Test and production environments |
-| `release/FlowRunHistoryLogger_1_0_1_0.zip` | Development environments (unmanaged) |
+| `release/FlowRunHistoryLogger_1_0_2_0_managed.zip` | Test and production environments |
+| `release/FlowRunHistoryLogger_1_0_2_0.zip` | Development environments (unmanaged) |
 | `src/` | Unpacked source (`pac solution pack --zipfile <zip> --folder src`) |
 
 1. Import the solution (make.powerapps.com > Solutions > Import).
 2. When prompted, create or select connections for the two connection references:
-   - **Flow Run History Logger - Dataverse** (`lzw_FlowRunHistoryDataverse`)
-   - **Flow Run History Logger - HTTP with Microsoft Entra ID** (`lzw_FlowRunHistoryHttpEntraId`). The flow calls `https://api.flow.microsoft.com`, so the connection's base resource URL must be that host.
+   - **Microsoft Dataverse** (`lzw_MicrosoftDataverse`)
+   - **HTTP with Microsoft Entra ID (preauthorized)** (`lzw_HTTPwithMicrosoftEntraIDpreauthorized`). The flow calls `https://api.flow.microsoft.com`, so the connection's base resource URL must be that host.
 3. Turn on the flow **Flow Run History Logger - Scheduled**.
 4. Add the Flow Run activity to the timeline (or a subgrid) on the forms of the tables your flows trigger on.
 

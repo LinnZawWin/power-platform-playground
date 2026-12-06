@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Logs Dataverse-triggered cloud flow runs as Flow Run activities linked to the triggering record, using the system FlowRun table." languagecode="1033" />
     </Descriptions>
-    <Version>1.0.1.0</Version>
+    <Version>1.0.2.0</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>linnzawwin</UniqueName>

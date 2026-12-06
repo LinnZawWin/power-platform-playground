@@ -12,19 +12,17 @@
   <CustomControls />
   <EntityDataProviders />
   <connectionreferences>
-    <connectionreference connectionreferencelogicalname="lzw_FlowRunHistoryDataverse">
-      <connectionreferencedisplayname>Flow Run History Logger - Dataverse</connectionreferencedisplayname>
-      <connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid>
-      <description>Used by the Flow Run History Logger flow.</description>
+    <connectionreference connectionreferencelogicalname="lzw_HTTPwithMicrosoftEntraIDpreauthorized">
+      <connectionreferencedisplayname>HTTP with Microsoft Entra ID (preauthorized)</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_webcontents</connectorid>
       <iscustomizable>1</iscustomizable>
       <promptingbehavior>0</promptingbehavior>
       <statecode>0</statecode>
       <statuscode>1</statuscode>
     </connectionreference>
-    <connectionreference connectionreferencelogicalname="lzw_FlowRunHistoryHttpEntraId">
-      <connectionreferencedisplayname>Flow Run History Logger - HTTP with Microsoft Entra ID</connectionreferencedisplayname>
-      <connectorid>/providers/Microsoft.PowerApps/apis/shared_webcontents</connectorid>
-      <description>Used by the Flow Run History Logger flow.</description>
+    <connectionreference connectionreferencelogicalname="lzw_MicrosoftDataverse">
+      <connectionreferencedisplayname>Microsoft Dataverse</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid>
       <iscustomizable>1</iscustomizable>
       <promptingbehavior>0</promptingbehavior>
       <statecode>0</statecode>
