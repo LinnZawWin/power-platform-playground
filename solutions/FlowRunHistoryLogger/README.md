@@ -8,8 +8,8 @@ It reads the system **FlowRun** table (cloud flow run history in Dataverse) ever
 
 | File | Use |
 |---|---|
-| `release/FlowRunHistoryLogger_1_0_2_0_managed.zip` | Test and production environments |
-| `release/FlowRunHistoryLogger_1_0_2_0.zip` | Development environments (unmanaged) |
+| `release/FlowRunHistoryLogger_1_0_3_0_managed.zip` | Test and production environments |
+| `release/FlowRunHistoryLogger_1_0_3_0.zip` | Development environments (unmanaged) |
 | `src/` | Unpacked source (`pac solution pack --zipfile <zip> --folder src`) |
 
 1. Import the solution (make.powerapps.com > Solutions > Import).
@@ -55,7 +55,13 @@ The script filters the subgrid with `lzw_triggertable` = the form's table and `l
 
 ## Dependencies
 
-The only external dependency is the system **FlowRun** table (solution `MicrosoftFlowExtensionsOnline`), which ships with Power Automate in Dataverse environments. The table is packaged without subcomponents so the environment-specific Regarding relationships are not exported; Dataverse creates Regarding relationships for the target's activity-enabled tables on import.
+The only external dependency is the system **FlowRun** table (solution `MicrosoftFlowExtensionsOnline` 1.10.22.2 or later), which ships with Power Automate in Dataverse environments. The table's columns, forms, views and relationships are listed individually, so the environment-specific Regarding relationships are not exported; Dataverse creates Regarding relationships for the target's activity-enabled tables on import.
+
+Tested: the managed package installs into a clean environment and upgrades from 1.0.2.0 with no missing dependencies.
+
+### Packaging note
+
+In the development environment the table is in the solution with *Do not include subcomponents* (behaviour 1). An export made that way lists `lzw_flowrun` as a missing dependency of itself, and import into a new environment fails. Before releasing, set the table's root component to `behavior="0"` in `solution.xml` (`src/Other/Solution.xml`) and remove that self-dependency from `MissingDependencies`. The packages in `release/` already have this change.
 
 ## Known limitations
 

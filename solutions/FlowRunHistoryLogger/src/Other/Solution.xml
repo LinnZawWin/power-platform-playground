@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Logs Dataverse-triggered cloud flow runs as Flow Run activities linked to the triggering record, using the system FlowRun table." languagecode="1033" />
     </Descriptions>
-    <Version>1.0.2.0</Version>
+    <Version>1.0.3.0</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>linnzawwin</UniqueName>
@@ -80,7 +80,7 @@
       </Addresses>
     </Publisher>
     <RootComponents>
-      <RootComponent type="1" schemaName="lzw_flowrun" behavior="1" />
+      <RootComponent type="1" schemaName="lzw_flowrun" behavior="0" />
       <RootComponent type="29" id="{2036fdca-4f1b-ef11-840a-000d3ad16231}" behavior="0" />
       <RootComponent type="9" schemaName="lzw_trigger" behavior="0" />
     </RootComponents>
@@ -96,10 +96,6 @@
           <package appName="MicrosoftFlowExtensionsCore" version="1.10.22.2">MicrosoftFlowExtensionsAnchor (1.10.22.2)</package>
         </Required>
         <Dependent type="29" displayName="Flow Run History Logger - Scheduled" id="{2036fdca-4f1b-ef11-840a-000d3ad16231}" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="1" schemaName="lzw_flowrun" displayName="Custom Flow Run" solution="Active" />
-        <Dependent type="1" schemaName="lzw_flowrun" displayName="Custom Flow Run" />
       </MissingDependency>
       <MissingDependency>
         <Required type="2" schemaName="duration" displayName="Duration" parentSchemaName="flowrun" parentDisplayName="Flow Run" solution="MicrosoftFlowExtensionsOnline (1.10.22.2)">
